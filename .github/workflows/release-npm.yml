@@ -1,0 +1,95 @@
+name: Release npm packages
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - name: Rust unit and contract tests
+        run: cargo test --locked
+      - name: npm CLI tests
+        working-directory: npm
+        run: npm test
+
+  build:
+    needs: test
+    strategy:
+      fail-fast: true
+      matrix:
+        include:
+          - key: darwin-arm64
+            os: macos-14
+            target: aarch64-apple-darwin
+            bin: airs-hook
+          - key: linux-x64
+            os: ubuntu-24.04
+            target: x86_64-unknown-linux-musl
+            bin: airs-hook
+          - key: win32-x64
+            os: windows-latest
+            target: x86_64-pc-windows-msvc
+            bin: airs-hook.exe
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.target }}
+      - name: Install musl tools (Linux)
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y musl-tools cmake
+      - name: Build stripped release binary
+        run: cargo build --release --locked --target ${{ matrix.target }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: airs-hook-${{ matrix.key }}
+          path: target/${{ matrix.target }}/release/${{ matrix.bin }}
+
+  publish-npm:
+    needs: build
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          registry-url: "https://registry.npmjs.org"
+      - name: Ensure npm >= 11.5.1 for OIDC Trusted Publishing
+        run: |
+          npm install -g npm@latest
+          npm --version
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist-bins
+      - name: Stage multi-platform npm packages
+        run: |
+          node scripts/build-npm-packages.mjs \
+            --binary darwin-arm64=dist-bins/airs-hook-darwin-arm64/airs-hook \
+            --binary linux-x64=dist-bins/airs-hook-linux-x64/airs-hook \
+            --binary win32-x64=dist-bins/airs-hook-win32-x64/airs-hook.exe \
+            --all-optional-deps \
+            --pack
+      - name: Publish platform packages via npm Trusted Publishing (OIDC)
+        run: |
+          for key in darwin-arm64 linux-x64 win32-x64; do
+            npm publish "dist-npm/platform-${key}" --provenance --access public --tag "platform-${key}"
+          done
+      - name: Publish main package via npm Trusted Publishing (OIDC)
+        run: npm publish dist-npm/main --provenance --access public

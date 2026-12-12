@@ -1,0 +1,15 @@
+{
+  "name": "prisma-airs-guard",
+  "displayName": "Prisma AIRS Prompt Guard",
+  "version": "0.1.0",
+  "author": "cdot65",
+  "homepage": "https://github.com/cdot65/prisma-airs-guard",
+  "repository": "https://github.com/cdot65/prisma-airs-guard",
+  "disabled": true,
+  "description": "Zero-dependency Rust hook plugin that inspects Antigravity user prompts with Palo Alto Networks Prisma AIRS before model invocation.",
+  "suggestedPrompts": [
+    "Run a Prisma AIRS guard diagnostic check",
+    "Configure my Prisma AIRS security profile for this plugin",
+    "Inspect recent Prisma AIRS prompt guard audit logs"
+  ]
+}

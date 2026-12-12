@@ -1,0 +1,9 @@
+/target/
+/bin/airs-hook
+/dist-npm/
+/dist-bins/
+/npm/plugin/
+/npm/vendor/
+/npm/README.md
+*.tgz
+*.local

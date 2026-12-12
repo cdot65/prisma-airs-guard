@@ -1,0 +1,46 @@
+{
+  "name": "@cdot65/prisma-airs-guard",
+  "version": "0.1.0",
+  "description": "Google Antigravity PreInvocation hook plugin for Palo Alto Networks Prisma AIRS (native Rust airs-hook binary)",
+  "license": "Apache-2.0",
+  "homepage": "https://github.com/cdot65/prisma-airs-guard#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/cdot65/prisma-airs-guard.git",
+    "directory": "npm"
+  },
+  "type": "module",
+  "publishConfig": {
+    "access": "public"
+  },
+  "bin": {
+    "prisma-airs-guard": "bin/prisma-airs-guard.js"
+  },
+  "files": [
+    "bin/prisma-airs-guard.js",
+    "lib/platform.js",
+    "plugin/**",
+    "docs/INSTALL.md",
+    "README.md",
+    "LICENSE",
+    "NOTICE"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.mjs"
+  },
+  "optionalDependencies": {
+    "@cdot65/prisma-airs-guard-darwin-arm64": "npm:@cdot65/prisma-airs-guard@0.1.0-darwin-arm64",
+    "@cdot65/prisma-airs-guard-linux-x64": "npm:@cdot65/prisma-airs-guard@0.1.0-linux-x64",
+    "@cdot65/prisma-airs-guard-win32-x64": "npm:@cdot65/prisma-airs-guard@0.1.0-win32-x64"
+  },
+  "keywords": [
+    "antigravity",
+    "prisma-airs",
+    "ai-security",
+    "hooks",
+    "paloaltonetworks"
+  ]
+}

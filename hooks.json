@@ -1,0 +1,11 @@
+{
+  "prisma-airs-prompt-guard": {
+    "PreInvocation": [
+      {
+        "type": "command",
+        "command": "./bin/airs-hook",
+        "timeout": 15
+      }
+    ]
+  }
+}
